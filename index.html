@@ -82,7 +82,7 @@
 
     .swiss-glyph {
       width: 100%;
-      max-width: 320px;
+      max-width: 280px;
       height: auto;
       display: block;
     }
@@ -91,6 +91,8 @@
       width: 100%;
       max-width: 420px;
       text-align: left;
+      position: relative;
+      z-index: 10000;
     }
 
     .eyebrow {
@@ -143,6 +145,7 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     #start-button:active {
@@ -275,4 +278,113 @@
   <div id="loading-overlay" class="editorial-screen">
     <div class="graphic-header">
       <svg class="swiss-glyph" viewBox="0 0 320 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M128 16C70.562 16 24 62.562 24 120C24 177.438 70.562 224 128 224C153.5 224 176.8 214.8 194.9 199.5L224 226L248 202L218.2 174.4C226.4 158.1 232 139.7 232 120C232 62.562 185.438 16 128 16ZM128 50C166.66 50 19
+        <path d="M128 16C70.562 16 24 62.562 24 120C24 177.438 70.562 224 128 224C153.5 224 176.8 214.8 194.9 199.5L224 226L248 202L218.2 174.4C226.4 158.1 232 139.7 232 120C232 62.562 185.438 16 128 16ZM128 50C166.66 50 198 81.34 198 120C198 131.6 195.2 142.5 190.2 152.2L162 126L138 150L167.4 177.1C155.8 185.3 142.4 190 128 190C89.34 190 58 158.66 58 120C58 81.34 89.34 50 128 50Z" fill="#000000"/>
+        <rect x="256" y="148" width="42" height="42" fill="#000000"/>
+      </svg>
+    </div>
+
+    <div class="editorial-footer">
+      <p class="eyebrow">Initializing</p>
+      <h2 class="hero-title" id="loading-title">Loading<br>Assets</h2>
+      <p class="sub-headline" id="loading-status">Preparing camera &amp; 3D sculpture</p>
+      <div class="loader-track">
+        <div class="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active AR Overlay -->
+  <div id="ar-hud">
+    <div class="hud-top">
+      <span class="hud-tag">QRCKY</span>
+      <div class="hud-links">
+        <a class="hud-btn" href="https://www.instagram.com/qrcky/" target="_blank" rel="noopener">Instagram</a>
+        <a class="hud-btn" href="https://www.qrcky.net" target="_blank" rel="noopener">Website</a>
+      </div>
+    </div>
+    <div class="hud-bottom" id="hud-card">
+      <p class="hud-status" id="tracking-status">Scanning — Point camera at target</p>
+      <p class="hud-work-title">Foundations — Spatial Layer</p>
+    </div>
+  </div>
+
+  <!-- A-Frame + MindAR Scene -->
+  <a-scene
+    mindar-image="imageTargetSrc: https://qrckys.github.io/mural/targets.mind; autoStart: false; uiLoading: no; uiScanning: yes; filterMinCF: 0.0001; filterBeta: 0.0005;"
+    color-space="sRGB"
+    renderer="alpha: true"
+    xr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+  >
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-entity id="ar-target" mindar-image-target="targetIndex: 0">
+      <a-gltf-model
+        id="sculpture-model"
+        src="https://qrckys.github.io/mural/enslaved.glb"
+        position="0 -0.525 0"
+        rotation="0 0 0"
+        scale="0.048 0.048 0.048"
+      ></a-gltf-model>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    const startScreen = document.getElementById('start-screen');
+    const startButton = document.getElementById('start-button');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loadingTitle = document.getElementById('loading-title');
+    const loadingStatus = document.getElementById('loading-status');
+    const arHud = document.getElementById('ar-hud');
+    const hudCard = document.getElementById('hud-card');
+    const trackingStatus = document.getElementById('tracking-status');
+
+    const sceneEl = document.querySelector('a-scene');
+    const targetEl = document.getElementById('ar-target');
+    const modelEl = document.getElementById('sculpture-model');
+
+    let arReady = false;
+    let modelReady = false;
+
+    function showAR() {
+      document.documentElement.classList.add('ar-active');
+      document.body.classList.add('ar-active');
+      loadingOverlay.style.display = 'none';
+      arHud.style.display = 'flex';
+    }
+
+    function beginAR() {
+      const arSystem = sceneEl.systems['mindar-image-system'];
+      if (!arSystem) {
+        loadingTitle.innerHTML = 'System<br>Error';
+        loadingStatus.textContent = 'MindAR failed to initialize.';
+        return;
+      }
+      arSystem.start();
+    }
+
+    startButton.addEventListener('click', () => {
+      startButton.disabled = true;
+      startScreen.style.display = 'none';
+      loadingOverlay.style.display = 'flex';
+
+      if (sceneEl.hasLoaded) {
+        beginAR();
+      } else {
+        sceneEl.addEventListener('loaded', beginAR, { once: true });
+      }
+    });
+
+    sceneEl.addEventListener('arReady', () => {
+      arReady = true;
+      showAR();
+      if (!modelReady) {
+        trackingStatus.textContent = 'Scanning — Loading 3D sculpture...';
+      }
+    });
+
+    modelEl.addEventListener('model-loaded', () => {
+      modelReady = true;
+      const mesh = modelEl.getObject3D('mesh');
+      if (mesh) {
+        const size = new
