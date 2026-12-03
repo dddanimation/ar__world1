@@ -72,7 +72,7 @@
       padding: 0 24px calc(env(safe-area-inset-bottom, 20px) + 24px) 24px;
       z-index: 1000;
       opacity: 1;
-      transition: opacity 0.4s ease-out;
+      transition: opacity 0.6s ease-out;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -159,7 +159,6 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .editorial-btn:active {
@@ -196,7 +195,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 998;
+      z-index: 999;
       pointer-events: none;
     }
 
@@ -345,7 +344,7 @@
 </head>
 <body>
 
-  <!-- Welcome Screen (User Tap Required for iOS Safari Camera Access) -->
+  <!-- Welcome Screen -->
   <div id="welcome-message" class="editorial-overlay">
     <div class="graphic-header">
       <svg class="swiss-glyph" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -358,7 +357,7 @@
       <p class="eyebrow">Exhibition AR</p>
       <h1 class="hero-title">Qrcky's AR<br>Exhibition</h1>
       <p class="instructions">
-        Tap below to enable your camera, then point your device firmly at an artwork marker.
+        Allow camera access if prompted, then point your device firmly at an artwork marker.
       </p>
       <p class="note">
         The 3D model will appear on your screen. Tap <strong>i</strong> at the top right for guidance.
@@ -374,4 +373,174 @@
   <div id="loading-screen" class="editorial-overlay">
     <div class="graphic-header">
       <svg class="swiss-glyph" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M196 -42C116.471 -42 52 22.471 52 102C52 135.4 63.4 166.1 82.5 190.5L36 237L68 269L114.8 222.2C138.2 237.3 166.1 246 196 246C275.529 246 340 181.529 340 102C340 22.471 275.529 -42 196 -42ZM196 4C250.124 4 294 47.876 294 102C294 156.124 250.124 200 196 200C1
+        <path d="M196 -42C116.471 -42 52 22.471 52 102C52 135.4 63.4 166.1 82.5 190.5L36 237L68 269L114.8 222.2C138.2 237.3 166.1 246 196 246C275.529 246 340 181.529 340 102C340 22.471 275.529 -42 196 -42ZM196 4C250.124 4 294 47.876 294 102C294 156.124 250.124 200 196 200C178.9 200 162.8 195.6 148.8 187.9L184 153L152 121L116.5 156.5C104.8 141.4 98 122.5 98 102C98 47.876 141.876 4 196 4Z" fill="#000000"/>
+        <rect x="92" y="280" width="66" height="66" fill="#000000"/>
+      </svg>
+    </div>
+
+    <div class="welcome-body">
+      <p class="eyebrow">Initializing</p>
+      <h2 class="hero-title">Loading AR<br>Experience</h2>
+      <p class="instructions">Please be mindful of your surroundings.</p>
+      <div class="loader-track">
+        <div class="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top HUD Bar -->
+  <div class="hud-top-bar">
+    <a class="hud-insta-link" href="https://www.instagram.com/qrcky/" target="_blank" rel="noopener">
+      <img src="./insta.png" alt="Instagram" />
+    </a>
+
+    <div class="hud-group-right">
+      <button id="help-button" type="button" aria-label="Help">i</button>
+      <button id="inquiry-button" type="button" onclick="window.open('https://www.qrcky.net/hero', '_blank', 'noopener')">
+        Inquiry
+      </button>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal">
+    <div id="help-modal-content">
+      <h2>How to Use This AR Experience</h2>
+      <p>Follow these steps to explore the exhibition:</p>
+      <ul>
+        <li>Point your device's camera at one of the designated artwork markers.</li>
+        <li>Once detected, the artwork will appear as a 3D model.</li>
+        <li>Move your device around the marker to view the model from different angles.</li>
+        <li>Walk closer or further away to zoom in or out.</li>
+        <li>Ensure good lighting and avoid glare or reflections on the markers.</li>
+        <li>If the model disappears, re-point your camera at the marker.</li>
+        <li>Tap <strong>Inquiry</strong> for more details or to ask about the artwork.</li>
+      </ul>
+      <button id="close-help-button" type="button">Got It!</button>
+    </div>
+  </div>
+
+  <!-- A-Frame + MindAR Scene -->
+  <a-scene
+    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; filterMinCF: 0.0005; filterBeta: 0.01; missTolerance: 20; warmupTolerance: 15"
+    color-space="sRGB"
+    renderer="alpha: true; precision: high; antialias: false; colorManagement: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+  >
+    <a-assets>
+      <a-asset-item id="liaModel" src="./living-in-america.glb"></a-asset-item>
+      <a-asset-item id="regretModel" src="./miss_regret.glb"></a-asset-item>
+      <a-asset-item id="ebonyModel" src="./ebony.glb"></a-asset-item>
+      <a-asset-item id="mapisModel" src="./mapis.glb"></a-asset-item>
+      <a-asset-item id="sdwtbsModel" src="./sdwtbs.glb"></a-asset-item>
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-entity mindar-image-target="targetIndex: 0"><a-gltf-model src="#liaModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+    <a-entity mindar-image-target="targetIndex: 1"><a-gltf-model src="#regretModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+    <a-entity mindar-image-target="targetIndex: 2"><a-gltf-model src="#ebonyModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+    <a-entity mindar-image-target="targetIndex: 3"><a-gltf-model src="#mapisModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+    <a-entity mindar-image-target="targetIndex: 4"><a-gltf-model src="#sdwtbsModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+  </a-scene>
+
+  <script>
+    const sceneEl = document.querySelector('a-scene');
+    const loadingScreen = document.getElementById('loading-screen');
+    const welcomeMessage = document.getElementById('welcome-message');
+    const enterButton = document.getElementById('enter-exhibition-button');
+    const helpButton = document.getElementById('help-button');
+    const helpModal = document.getElementById('help-modal');
+    const closeHelpButton = document.getElementById('close-help-button');
+
+    const hideElement = (element) => {
+      if (!element || element.classList.contains('hidden')) {
+        return;
+      }
+      element.classList.add('hidden');
+      element.addEventListener('transitionend', function handler() {
+        element.style.display = 'none';
+        element.removeEventListener('transitionend', handler);
+      }, { once: true });
+    };
+
+    const showElement = (element) => {
+      if (!element) return;
+      element.style.display = 'flex';
+      element.offsetWidth;
+      element.classList.remove('hidden');
+      element.classList.add('visible');
+    };
+
+    const dismissWelcome = () => {
+      hideElement(welcomeMessage);
+    };
+
+    if (enterButton) {
+      enterButton.addEventListener('click', dismissWelcome);
+    }
+
+    if (welcomeMessage) {
+      setTimeout(dismissWelcome, 3500);
+    }
+
+    const loadingScreenHideTimeout = setTimeout(() => {
+      document.documentElement.classList.add('ar-active');
+      document.body.classList.add('ar-active');
+      hideElement(loadingScreen);
+    }, 4000);
+
+    if (sceneEl) {
+      sceneEl.addEventListener('loaded', () => {
+        if (loadingScreenHideTimeout) {
+          clearTimeout(loadingScreenHideTimeout);
+        }
+        document.documentElement.classList.add('ar-active');
+        document.body.classList.add('ar-active');
+        hideElement(loadingScreen);
+
+        if (sceneEl.renderer) {
+          sceneEl.renderer.setPixelRatio(window.devicePixelRatio || 1);
+          sceneEl.renderer.sortObjects = false;
+        }
+      }, { once: true });
+    }
+
+    if (helpButton && helpModal && closeHelpButton) {
+      helpButton.addEventListener('click', () => {
+        showElement(helpModal);
+      });
+
+      closeHelpButton.addEventListener('click', () => {
+        helpModal.classList.remove('visible');
+        helpModal.classList.add('hidden');
+        helpModal.addEventListener('transitionend', function handler(event) {
+          if (event.propertyName === 'opacity' && !helpModal.classList.contains('visible')) {
+            helpModal.style.display = 'none';
+            helpModal.classList.remove('hidden');
+          }
+        }, { once: true });
+      });
+    }
+
+    if (sceneEl) {
+      sceneEl.addEventListener('targetFound', e => {
+        if (e.detail) {
+          console.log('✅ Target found:', e.detail.targetIndex, e.detail.name);
+        } else {
+          console.log('✅ Target found, but e.detail was null or undefined. Event object:', e);
+        }
+      });
+
+      sceneEl.addEventListener('targetLost', e => {
+        if (e.detail) {
+          console.log('❌ Target lost:', e.detail.targetIndex, e.detail.name);
+        } else {
+          console.log('❌ Target lost, but e.detail was null or undefined. Event object:', e);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
