@@ -309,10 +309,13 @@
   <a-scene
     mindar-image="imageTargetSrc: https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/targets.mind; autoStart: false; uiLoading: no; uiScanning: yes; filterMinCF: 0.0001; filterBeta: 0.0005;"
     color-space="sRGB"
-    renderer="alpha: true; colorManagement: true; physicallyCorrectLights: true"
+    renderer="alpha: true"
     xr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
+    <a-light type="ambient" intensity="1.2"></a-light>
+    <a-light type="directional" intensity="1.5" position="1 2 2"></a-light>
+
     <a-assets timeout="30000">
       <a-asset-item
         id="sculpture"
@@ -353,13 +356,11 @@
     let arReady = false;
     let modelReady = false;
 
-    function maybeShowAR() {
-      if (arReady && modelReady) {
-        document.documentElement.classList.add('ar-active');
-        document.body.classList.add('ar-active');
-        loadingOverlay.style.display = 'none';
-        arHud.style.display = 'flex';
-      }
+    function showAR() {
+      document.documentElement.classList.add('ar-active');
+      document.body.classList.add('ar-active');
+      loadingOverlay.style.display = 'none';
+      arHud.style.display = 'flex';
     }
 
     startButton.addEventListener('click', () => {
@@ -376,20 +377,35 @@
       arSystem.start();
     });
 
-    modelEl.addEventListener('model-loaded', () => {
-      modelReady = true;
-      maybeShowAR();
-    });
-
-    modelEl.addEventListener('model-error', (event) => {
-      loadingTitle.innerHTML = 'Asset<br>Error';
-      loadingStatus.textContent = 'Failed to load enslaved.glb — verify repo is public.';
-      console.error('Model load error', event);
-    });
-
     sceneEl.addEventListener('arReady', () => {
       arReady = true;
-      maybeShowAR();
+      showAR();
+      if (!modelReady) {
+        trackingStatus.textContent = 'Scanning — model still loading';
+      }
+    });
+
+    modelEl.addEventListener('model-loaded', () => {
+      modelReady = true;
+      const mesh = modelEl.getObject3D('mesh');
+      if (mesh) {
+        const size = new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
+        console.log('Model size after scale:', size.x, size.y, size.z);
+      }
+      if (arReady && !hudCard.classList.contains('is-locked')) {
+        trackingStatus.textContent = 'Scanning — Point camera at target';
+      }
+    });
+
+    if (modelEl.getObject3D('mesh')) {
+      modelEl.emit('model-loaded');
+    }
+
+    modelEl.addEventListener('model-error', (event) => {
+      console.error('Model load error', event);
+      if (arReady && !hudCard.classList.contains('is-locked')) {
+        trackingStatus.textContent = 'Model failed to load — check .glb URL';
+      }
     });
 
     sceneEl.addEventListener('arError', (event) => {
@@ -405,7 +421,9 @@
 
     targetEl.addEventListener('targetLost', () => {
       hudCard.classList.remove('is-locked');
-      trackingStatus.textContent = 'Scanning — Point camera at target';
+      trackingStatus.textContent = modelReady
+        ? 'Scanning — Point camera at target'
+        : 'Scanning — model still loading';
     });
   </script>
 </body>
