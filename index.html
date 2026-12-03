@@ -28,13 +28,31 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #000000;
+      background-color: #FFFFFF;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
     }
 
+    html.ar-active,
+    body.ar-active {
+      background-color: transparent !important;
+    }
+
+    /* Keep MindAR's injected camera video visible beneath the transparent WebGL canvas */
+    video {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      object-fit: cover !important;
+      z-index: -2 !important;
+    }
+
     a-scene,
-    a-scene canvas {
+    a-scene canvas,
+    .a-canvas {
       background: transparent !important;
+      background-color: transparent !important;
     }
 
     /* Editorial Start & Loading Screens */
@@ -289,9 +307,9 @@
 
   <!-- A-Frame + MindAR Scene -->
   <a-scene
-    mindar-image="imageTargetSrc: https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/targets.mind; autoStart: false; uiLoading: no; uiScanning: yes; filterMinCF: 0.0001; filterBeta: 0.001;"
+    mindar-image="imageTargetSrc: https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/targets.mind; autoStart: false; uiLoading: no; uiScanning: yes; filterMinCF: 0.0001; filterBeta: 0.0005;"
     color-space="sRGB"
-    renderer="colorManagement: true; physicallyCorrectLights: true"
+    renderer="alpha: true; colorManagement: true; physicallyCorrectLights: true"
     xr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
@@ -339,6 +357,8 @@
 
     function maybeShowAR() {
       if (arReady && modelReady) {
+        document.documentElement.classList.add('ar-active');
+        document.body.classList.add('ar-active');
         loadingOverlay.style.display = 'none';
         arHud.style.display = 'flex';
       }
