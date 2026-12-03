@@ -38,15 +38,9 @@
       background-color: transparent !important;
     }
 
-    video {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      object-fit: cover !important;
-      z-index: -2 !important;
-    }
+    /* NOTE: the old "video { 100vh }" override is removed on purpose.
+       MindAR sizes and positions the camera video itself, and forcing 100vh
+       misaligns the model on iPhone Safari. */
 
     a-scene,
     a-scene canvas,
@@ -75,6 +69,8 @@
       transition: opacity 0.6s ease-out;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      height: 100vh;
+      height: 100dvh;
     }
 
     .editorial-overlay.hidden {
@@ -84,10 +80,9 @@
 
     #loading-screen {
       display: none;
-      z-index: 999;
+      z-index: 1001;
     }
 
-    /* Oversized Top-Cropped Q. Graphic */
     .graphic-header {
       width: 100%;
       display: flex;
@@ -144,6 +139,13 @@
       margin: 0 0 20px 0;
     }
 
+    .note.warning {
+      color: var(--ink-black);
+      font-weight: 700;
+      border: 2px solid var(--ink-black);
+      padding: 10px 12px;
+    }
+
     .editorial-btn {
       width: 100%;
       padding: 16px 20px;
@@ -159,11 +161,16 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .editorial-btn:active {
       background-color: var(--bg-light);
       color: var(--ink-black);
+    }
+
+    .editorial-btn:disabled {
+      opacity: 0.5;
     }
 
     .loader-track {
@@ -253,6 +260,25 @@
       cursor: pointer;
     }
 
+    /* Status pill (model loading / errors) */
+    #status-pill {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 16px);
+      z-index: 999;
+      display: none;
+      background: var(--bg-light);
+      color: var(--ink-black);
+      border: 2px solid var(--ink-black);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      pointer-events: none;
+      text-align: left;
+    }
+
     /* Help Modal */
     #help-modal {
       position: fixed;
@@ -272,11 +298,6 @@
       display: flex;
       opacity: 1;
       pointer-events: auto;
-    }
-
-    #help-modal.hidden {
-      opacity: 0;
-      pointer-events: none;
     }
 
     #help-modal-content {
@@ -380,11 +401,15 @@
 
     <div class="welcome-body">
       <p class="eyebrow">Initializing</p>
-      <h2 class="hero-title">Loading AR<br>Experience</h2>
-      <p class="instructions">Please be mindful of your surroundings.</p>
-      <div class="loader-track">
+      <h2 class="hero-title" id="loading-title">Loading AR<br>Experience</h2>
+      <p class="instructions" id="loading-status">Please be mindful of your surroundings.</p>
+      <div class="loader-track" id="loader-track">
         <div class="loader-bar"></div>
       </div>
+      <button id="retry-button" class="editorial-btn" type="button" style="display:none; margin-top:16px;">
+        <span>Try Again</span>
+        <span>&rarr;</span>
+      </button>
     </div>
   </div>
 
@@ -401,6 +426,9 @@
       </button>
     </div>
   </div>
+
+  <!-- Status pill -->
+  <div id="status-pill" role="status" aria-live="polite"></div>
 
   <!-- Help Modal -->
   <div id="help-modal">
@@ -420,127 +448,220 @@
     </div>
   </div>
 
-  <!-- A-Frame + MindAR Scene -->
+  <!--
+    A-Frame + MindAR Scene
+    - autoStart: false  -> camera starts from the Enter tap (required for reliability on iOS)
+    - gltf-model dracoDecoderPath -> lets Draco-compressed GLBs load
+    - Models have NO src here. They are loaded on first sighting of each marker,
+      so iPhones never hold all five in memory at once.
+  -->
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; filterMinCF: 0.0005; filterBeta: 0.01; missTolerance: 20; warmupTolerance: 15"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; maxTrack: 1; filterMinCF: 0.0005; filterBeta: 0.01; missTolerance: 20; warmupTolerance: 15"
+    gltf-model="dracoDecoderPath: https://www.gstatic.com/draco/versioned/decoders/1.5.6/"
     color-space="sRGB"
-    renderer="alpha: true; precision: high; antialias: false; colorManagement: true"
-    vr-mode-ui="enabled: false"
+    renderer="alpha: true; antialias: false"
+    xr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
-    <a-assets>
-      <a-asset-item id="liaModel" src="./living-in-america.glb"></a-asset-item>
-      <a-asset-item id="regretModel" src="./miss_regret.glb"></a-asset-item>
-      <a-asset-item id="ebonyModel" src="./ebony.glb"></a-asset-item>
-      <a-asset-item id="mapisModel" src="./mapis.glb"></a-asset-item>
-      <a-asset-item id="sdwtbsModel" src="./sdwtbs.glb"></a-asset-item>
-    </a-assets>
-
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <a-entity mindar-image-target="targetIndex: 0"><a-gltf-model src="#liaModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
-    <a-entity mindar-image-target="targetIndex: 1"><a-gltf-model src="#regretModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
-    <a-entity mindar-image-target="targetIndex: 2"><a-gltf-model src="#ebonyModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
-    <a-entity mindar-image-target="targetIndex: 3"><a-gltf-model src="#mapisModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
-    <a-entity mindar-image-target="targetIndex: 4"><a-gltf-model src="#sdwtbsModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+    <a-entity mindar-image-target="targetIndex: 0" data-model="./living-in-america.glb" data-name="Living in America">
+      <a-gltf-model material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model>
+    </a-entity>
+    <a-entity mindar-image-target="targetIndex: 1" data-model="./miss_regret.glb" data-name="Miss Regret">
+      <a-gltf-model material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model>
+    </a-entity>
+    <a-entity mindar-image-target="targetIndex: 2" data-model="./ebony.glb" data-name="Ebony">
+      <a-gltf-model material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model>
+    </a-entity>
+    <a-entity mindar-image-target="targetIndex: 3" data-model="./mapis.glb" data-name="Mapis">
+      <a-gltf-model material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model>
+    </a-entity>
+    <a-entity mindar-image-target="targetIndex: 4" data-model="./sdwtbs.glb" data-name="SDWTBS">
+      <a-gltf-model material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model>
+    </a-entity>
   </a-scene>
 
   <script>
+    // ---------- Elements ----------
     const sceneEl = document.querySelector('a-scene');
     const loadingScreen = document.getElementById('loading-screen');
+    const loadingTitle = document.getElementById('loading-title');
+    const loadingStatus = document.getElementById('loading-status');
+    const loaderTrack = document.getElementById('loader-track');
+    const retryButton = document.getElementById('retry-button');
     const welcomeMessage = document.getElementById('welcome-message');
     const enterButton = document.getElementById('enter-exhibition-button');
     const helpButton = document.getElementById('help-button');
     const helpModal = document.getElementById('help-modal');
     const closeHelpButton = document.getElementById('close-help-button');
+    const statusPill = document.getElementById('status-pill');
 
-    const hideElement = (element) => {
-      if (!element || element.classList.contains('hidden')) {
+    // ---------- Optional on-phone console: add ?debug=1 to the URL ----------
+    if (/[?&]debug=1/.test(location.search)) {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/eruda@3.0.1/eruda.min.js';
+      s.onload = () => eruda.init();
+      document.head.appendChild(s);
+    }
+
+    // ---------- Helpers ----------
+    let pillTimer = null;
+    function showPill(text, autoHideMs) {
+      statusPill.textContent = text;
+      statusPill.style.display = 'block';
+      clearTimeout(pillTimer);
+      if (autoHideMs) {
+        pillTimer = setTimeout(() => { statusPill.style.display = 'none'; }, autoHideMs);
+      }
+    }
+    function hidePill() {
+      clearTimeout(pillTimer);
+      statusPill.style.display = 'none';
+    }
+
+    function showOverlay(el) {
+      el.classList.remove('hidden');
+      el.style.display = 'flex';
+    }
+    function hideOverlay(el) {
+      if (!el || el.classList.contains('hidden')) return;
+      el.classList.add('hidden');
+      setTimeout(() => { el.style.display = 'none'; }, 650);
+    }
+
+    function showLoadError(title, message) {
+      loadingTitle.innerHTML = title;
+      loadingStatus.textContent = message;
+      loaderTrack.style.display = 'none';
+      retryButton.style.display = 'flex';
+      showOverlay(loadingScreen);
+    }
+
+    // ---------- In-app browser warning (Instagram, Facebook, TikTok, etc.) ----------
+    const inAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Snapchat|Line\/|Twitter|LinkedInApp/i.test(navigator.userAgent);
+    if (inAppBrowser) {
+      const warn = document.createElement('p');
+      warn.className = 'note warning';
+      warn.textContent = 'To use the camera, open this page in Safari: tap the ••• or share icon, then choose "Open in Browser".';
+      document.querySelector('#welcome-message .welcome-body').prepend(warn);
+    }
+
+    // ---------- Start AR from the tap (important on iOS) ----------
+    let arStarted = false;
+
+    function startAR() {
+      const arSystem = sceneEl.systems['mindar-image-system'];
+      if (!arSystem) {
+        showLoadError('System<br>Error', 'MindAR failed to initialize. Reload the page.');
         return;
       }
-      element.classList.add('hidden');
-      element.addEventListener('transitionend', function handler() {
-        element.style.display = 'none';
-        element.removeEventListener('transitionend', handler);
-      }, { once: true });
-    };
-
-    const showElement = (element) => {
-      if (!element) return;
-      element.style.display = 'flex';
-      element.offsetWidth;
-      element.classList.remove('hidden');
-      element.classList.add('visible');
-    };
-
-    const dismissWelcome = () => {
-      hideElement(welcomeMessage);
-    };
-
-    if (enterButton) {
-      enterButton.addEventListener('click', dismissWelcome);
+      try {
+        arStarted = true;
+        const result = arSystem.start();
+        if (result && typeof result.catch === 'function') {
+          result.catch((err) => {
+            console.error('MindAR start error', err);
+            showLoadError('Camera<br>Error', 'Could not start the camera. Use Safari over HTTPS and allow camera access.');
+          });
+        }
+      } catch (err) {
+        console.error('MindAR start error', err);
+        showLoadError('Camera<br>Error', 'Could not start the camera. Use Safari over HTTPS and allow camera access.');
+      }
     }
 
-    if (welcomeMessage) {
-      setTimeout(dismissWelcome, 3500);
-    }
+    enterButton.addEventListener('click', () => {
+      enterButton.disabled = true;
+      hideOverlay(welcomeMessage);
 
-    const loadingScreenHideTimeout = setTimeout(() => {
+      loaderTrack.style.display = 'block';
+      retryButton.style.display = 'none';
+      loadingTitle.innerHTML = 'Loading AR<br>Experience';
+      loadingStatus.textContent = 'Allow camera access if prompted.';
+      showOverlay(loadingScreen);
+
+      if (sceneEl.hasLoaded) {
+        startAR();
+      } else {
+        sceneEl.addEventListener('loaded', startAR, { once: true });
+      }
+    });
+
+    retryButton.addEventListener('click', () => location.reload());
+
+    sceneEl.addEventListener('arReady', () => {
       document.documentElement.classList.add('ar-active');
       document.body.classList.add('ar-active');
-      hideElement(loadingScreen);
-    }, 4000);
+      hideOverlay(loadingScreen);
 
-    if (sceneEl) {
-      sceneEl.addEventListener('loaded', () => {
-        if (loadingScreenHideTimeout) {
-          clearTimeout(loadingScreenHideTimeout);
-        }
-        document.documentElement.classList.add('ar-active');
-        document.body.classList.add('ar-active');
-        hideElement(loadingScreen);
+      // Cap pixel ratio at 2: iPhones report 3, which is too heavy alongside tracking
+      if (sceneEl.renderer) {
+        sceneEl.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        sceneEl.renderer.sortObjects = false;
+      }
+      showPill('Point your camera at an artwork marker', 4000);
+    });
 
-        if (sceneEl.renderer) {
-          sceneEl.renderer.setPixelRatio(window.devicePixelRatio || 1);
-          sceneEl.renderer.sortObjects = false;
-        }
-      }, { once: true });
-    }
+    sceneEl.addEventListener('arError', (e) => {
+      console.error('MindAR arError', e);
+      showLoadError('Camera<br>Error', 'Check camera permission (Safari: aA menu > Website Settings), HTTPS, and that targets.mind exists.');
+    });
 
-    if (helpButton && helpModal && closeHelpButton) {
-      helpButton.addEventListener('click', () => {
-        showElement(helpModal);
+    // ---------- Lazy-load one model at a time ----------
+    const targets = Array.from(document.querySelectorAll('[mindar-image-target]'));
+
+    targets.forEach((target) => {
+      const model = target.querySelector('a-gltf-model');
+      const url = target.dataset.model;
+      const name = target.dataset.name || url;
+
+      model.addEventListener('model-loaded', () => {
+        console.log('Model loaded:', url);
+        if (target.object3D.visible) hidePill();
       });
 
-      closeHelpButton.addEventListener('click', () => {
-        helpModal.classList.remove('visible');
-        helpModal.classList.add('hidden');
-        helpModal.addEventListener('transitionend', function handler(event) {
-          if (event.propertyName === 'opacity' && !helpModal.classList.contains('visible')) {
-            helpModal.style.display = 'none';
-            helpModal.classList.remove('hidden');
+      model.addEventListener('model-error', (e) => {
+        console.error('Model error:', url, e && e.detail);
+        showPill('Could not load "' + name + '". Check that ' + url.replace('./', '') + ' exists and the filename matches exactly.', 8000);
+      });
+
+      target.addEventListener('targetFound', () => {
+        console.log('Target found:', name);
+
+        // Free memory: unload every other model
+        targets.forEach((other) => {
+          if (other === target) return;
+          const otherModel = other.querySelector('a-gltf-model');
+          if (otherModel.hasAttribute('gltf-model')) {
+            otherModel.removeAttribute('gltf-model');
           }
-        }, { once: true });
-      });
-    }
+        });
 
-    if (sceneEl) {
-      sceneEl.addEventListener('targetFound', e => {
-        if (e.detail) {
-          console.log('✅ Target found:', e.detail.targetIndex, e.detail.name);
-        } else {
-          console.log('✅ Target found, but e.detail was null or undefined. Event object:', e);
+        if (!model.hasAttribute('gltf-model')) {
+          showPill('Loading "' + name + '"...');
+          model.setAttribute('gltf-model', url);
+        } else if (!model.getObject3D('mesh')) {
+          showPill('Loading "' + name + '"...');
         }
       });
 
-      sceneEl.addEventListener('targetLost', e => {
-        if (e.detail) {
-          console.log('❌ Target lost:', e.detail.targetIndex, e.detail.name);
-        } else {
-          console.log('❌ Target lost, but e.detail was null or undefined. Event object:', e);
-        }
+      target.addEventListener('targetLost', () => {
+        console.log('Target lost:', name);
       });
-    }
+    });
+
+    // ---------- Help modal ----------
+    helpButton.addEventListener('click', () => {
+      helpModal.style.display = 'flex';
+      helpModal.offsetWidth; // force reflow so the fade runs
+      helpModal.classList.add('visible');
+    });
+
+    closeHelpButton.addEventListener('click', () => {
+      helpModal.classList.remove('visible');
+      setTimeout(() => { helpModal.style.display = 'none'; }, 260);
+    });
   </script>
 </body>
 </html>
