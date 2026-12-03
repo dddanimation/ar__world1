@@ -3,151 +3,564 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Foundations AR</title>
+  <title>Qrcky's AR Exhibition</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 
   <style>
+    :root {
+      --bg-light: #FFFFFF;
+      --ink-black: #000000;
+      --ink-muted: #4A4A4A;
+      --border-hairline: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #000;
-      font-family: sans-serif;
+      background-color: #FFFFFF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    html.ar-active,
+    body.ar-active {
+      background-color: transparent !important;
+    }
+
+    video {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      object-fit: cover !important;
+      z-index: -2 !important;
     }
 
     a-scene,
-    a-scene canvas {
+    a-scene canvas,
+    .a-canvas {
       background: transparent !important;
+      background-color: transparent !important;
     }
 
-    #start-button {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      padding: 20px 40px;
-      font-size: 20px;
-      background: #fff;
-      color: #000;
-      border: none;
-      border-radius: 10px;
-      font-weight: bold;
-      z-index: 9999;
-      cursor: pointer;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    .a-enter-vr {
+      display: none !important;
     }
 
-    #loading-overlay {
-      position: absolute;
+    /* Editorial Overlays */
+    .editorial-overlay {
+      position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      color: #fff;
+      background-color: var(--bg-light);
+      color: var(--ink-black);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 20px) 20px calc(env(safe-area-inset-bottom, 20px) + 16px) 20px;
+      z-index: 1000;
+      opacity: 1;
+      transition: opacity 0.6s ease-out;
+      overflow-y: auto;
+    }
+
+    .editorial-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #loading-screen {
+      display: none;
+      z-index: 999;
+    }
+
+    .graphic-header {
+      width: 100%;
+      padding-top: 4px;
+    }
+
+    .swiss-glyph {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      display: block;
+    }
+
+    .welcome-body {
+      margin: 18px 0;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink-black);
+      margin: 0 0 8px 0;
+    }
+
+    .hero-title {
+      font-size: clamp(34px, 9.5vw, 48px);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      margin: 0 0 12px 0;
+      color: var(--ink-black);
+    }
+
+    .instructions {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+      margin: 0 0 14px 0;
+      max-width: 440px;
+      color: var(--ink-black);
+    }
+
+    #target-image-previews {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .target-preview-item {
+      width: 150px;
+    }
+
+    .preview-image {
+      width: 100%;
+      height: auto;
+      max-height: 150px;
+      object-fit: contain;
+      display: block;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-light);
+    }
+
+    .note {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      margin: 0 0 16px 0;
+      max-width: 440px;
+    }
+
+    .editorial-btn {
+      width: 100%;
+      max-width: 440px;
+      padding: 14px 18px;
+      background-color: var(--ink-black);
+      color: var(--bg-light);
+      border: 2px solid var(--ink-black);
+      border-radius: 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .editorial-btn:active {
+      background-color: var(--bg-light);
+      color: var(--ink-black);
+    }
+
+    .loader-track {
+      width: 100%;
+      max-width: 440px;
+      height: 4px;
+      background-color: #E5E5E5;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .loader-bar {
+      width: 40%;
+      height: 100%;
+      background-color: var(--ink-black);
+      animation: slideLoader 1.2s infinite ease-in-out;
+    }
+
+    @keyframes slideLoader {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    /* Top HUD Controls */
+    .hud-top-bar {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 12px) + 12px);
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .hud-group-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-insta-link {
+      pointer-events: auto;
+      background: var(--bg-light);
+      border: 1px solid var(--border-hairline);
+      padding: 6px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+    }
+
+    .hud-insta-link img {
+      height: 20px;
+      width: auto;
+      display: block;
+    }
+
+    #help-button {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      background-color: var(--bg-light);
+      color: var(--ink-black);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    #inquiry-button {
+      height: 36px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      background-color: var(--ink-black);
+      color: var(--bg-light);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    /* Help Modal */
+    #help-modal {
+      position: fixed;
+      inset: 0;
       display: none;
       justify-content: center;
       align-items: center;
-      z-index: 9998;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 1002;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease-in-out;
+    }
+
+    #help-modal.visible {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #help-modal.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #help-modal-content {
+      background: var(--bg-light);
+      color: var(--ink-black);
+      border: 2px solid var(--ink-black);
+      border-radius: 0;
       padding: 24px;
-      text-align: center;
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    #help-modal-content h2 {
+      margin: 0 0 10px 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    #help-modal-content p {
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 0 0 14px 0;
+      color: var(--ink-muted);
+    }
+
+    #help-modal-content ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px 0;
+      border-top: 1px solid var(--ink-black);
+    }
+
+    #help-modal-content ul li {
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 10px 0 10px 18px;
+      border-bottom: 1px solid #E5E5E5;
+      position: relative;
+    }
+
+    #help-modal-content ul li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      font-weight: 700;
+    }
+
+    #close-help-button {
+      width: 100%;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      background-color: var(--ink-black);
+      color: var(--bg-light);
+      border: 2px solid var(--ink-black);
+      border-radius: 0;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <button id="start-button">START AR EXPERIENCE</button>
-  <div id="loading-overlay">Loading Foundations AR...</div>
 
+  <!-- Welcome Screen -->
+  <div id="welcome-message" class="editorial-overlay">
+    <div class="graphic-header">
+      <svg class="swiss-glyph" viewBox="0 0 320 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M128 16C70.562 16 24 62.562 24 120C24 177.438 70.562 224 128 224C153.5 224 176.8 214.8 194.9 199.5L224 226L248 202L218.2 174.4C226.4 158.1 232 139.7 232 120C232 62.562 185.438 16 128 16ZM128 50C166.66 50 198 81.34 198 120C198 131.6 195.2 142.5 190.2 152.2L162 126L138 150L167.4 177.1C155.8 185.3 142.4 190 128 190C89.34 190 58 158.66 58 120C58 81.34 89.34 50 128 50Z" fill="#000000"/>
+        <rect x="256" y="148" width="42" height="42" fill="#000000"/>
+      </svg>
+    </div>
+
+    <div class="welcome-body">
+      <p class="eyebrow">Exhibition AR</p>
+      <h1 class="hero-title">Qrcky's AR<br>Exhibition</h1>
+      <p class="instructions">
+        Allow camera access if prompted, then point your device firmly at an artwork marker:
+      </p>
+      <div id="target-image-previews">
+        <div class="target-preview-item">
+          <img src="./1.jpg" alt="Preview of Ebony artwork marker" class="preview-image">
+        </div>
+      </div>
+      <p class="note">
+        The 3D model will appear on your screen. Tap <strong>i</strong> at the top right for guidance.
+      </p>
+      <button id="enter-exhibition-button" class="editorial-btn" type="button">
+        <span>Enter Exhibition</span>
+        <span>&rarr;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="editorial-overlay">
+    <div class="graphic-header">
+      <svg class="swiss-glyph" viewBox="0 0 320 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M128 16C70.562 16 24 62.562 24 120C24 177.438 70.562 224 128 224C153.5 224 176.8 214.8 194.9 199.5L224 226L248 202L218.2 174.4C226.4 158.1 232 139.7 232 120C232 62.562 185.438 16 128 16ZM128 50C166.66 50 198 81.34 198 120C198 131.6 195.2 142.5 190.2 152.2L162 126L138 150L167.4 177.1C155.8 185.3 142.4 190 128 190C89.34 190 58 158.66 58 120C58 81.34 89.34 50 128 50Z" fill="#000000"/>
+        <rect x="256" y="148" width="42" height="42" fill="#000000"/>
+      </svg>
+    </div>
+
+    <div>
+      <p class="eyebrow">Initializing</p>
+      <h2 class="hero-title">Loading AR<br>Experience</h2>
+      <p class="instructions">Please be mindful of your surroundings.</p>
+      <div class="loader-track">
+        <div class="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top HUD Bar -->
+  <div class="hud-top-bar">
+    <a class="hud-insta-link" href="https://www.instagram.com/qrcky/" target="_blank" rel="noopener">
+      <img src="./insta.png" alt="Instagram" />
+    </a>
+
+    <div class="hud-group-right">
+      <button id="help-button" type="button" aria-label="Help">i</button>
+      <button id="inquiry-button" type="button" onclick="window.open('https://www.qrcky.net/hero', '_blank', 'noopener')">
+        Inquiry
+      </button>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal">
+    <div id="help-modal-content">
+      <h2>How to Use This AR Experience</h2>
+      <p>Follow these steps to explore the exhibition:</p>
+      <ul>
+        <li>Point your device's camera at one of the designated artwork markers.</li>
+        <li>Once detected, the artwork will appear as a 3D model.</li>
+        <li>Move your device around the marker to view the model from different angles.</li>
+        <li>Walk closer or further away to zoom in or out.</li>
+        <li>Ensure good lighting and avoid glare or reflections on the markers.</li>
+        <li>If the model disappears, re-point your camera at the marker.</li>
+        <li>Tap <strong>Inquiry</strong> for more details or to ask about the artwork.</li>
+      </ul>
+      <button id="close-help-button" type="button">Got It!</button>
+    </div>
+  </div>
+
+  <!-- A-Frame + MindAR Scene -->
   <a-scene
-    mindar-image="imageTargetSrc: https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/targets.mind; autoStart: false; uiLoading: no; uiScanning: yes; filterMinCF: 0.0001; filterBeta: 0.001;"
+    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; filterMinCF: 0.0005; filterBeta: 0.01; missTolerance: 20; warmupTolerance: 15"
     color-space="sRGB"
-    renderer="colorManagement: true; physicallyCorrectLights: true"
-    xr-mode-ui="enabled: false"
+    renderer="alpha: true; precision: high; antialias: false; colorManagement: true"
+    vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
     <a-assets>
-      <a-asset-item
-        id="sculpture"
-        src="https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/enslaved.glb"
-      ></a-asset-item>
+      <a-asset-item id="liaModel" src="./living-in-america.glb"></a-asset-item>
+      <a-asset-item id="regretModel" src="./miss_regret.glb"></a-asset-item>
+      <a-asset-item id="ebonyModel" src="./ebony.glb"></a-asset-item>
+      <a-asset-item id="mapisModel" src="./mapis.glb"></a-asset-item>
+      <a-asset-item id="sdwtbsModel" src="./sdwtbs.glb"></a-asset-item>
     </a-assets>
-
-    <a-light type="ambient" intensity="0.8"></a-light>
-    <a-light type="directional" intensity="1.2" position="1 2 2"></a-light>
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <a-entity id="ar-target" mindar-image-target="targetIndex: 0">
-      <!-- Temporary anchor check; remove once model placement is verified -->
-      <a-box position="0 0 0" scale="0.05 0.05 0.05" material="color: yellow; opacity: 0.6"></a-box>
-
-      <a-gltf-model
-        id="sculpture-model"
-        src="#sculpture"
-        position="0 0 0.05"
-        rotation="0 0 0"
-        scale="0.1 0.1 0.1"
-      ></a-gltf-model>
-    </a-entity>
+    <a-entity mindar-image-target="targetIndex: 0"><a-gltf-model src="#liaModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+    <a-entity mindar-image-target="targetIndex: 1"><a-gltf-model src="#regretModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+    <a-entity mindar-image-target="targetIndex: 2"><a-gltf-model src="#ebonyModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+    <a-entity mindar-image-target="targetIndex: 3"><a-gltf-model src="#mapisModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
+    <a-entity mindar-image-target="targetIndex: 4"><a-gltf-model src="#sdwtbsModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
   </a-scene>
 
   <script>
-    const startButton = document.getElementById('start-button');
-    const loading = document.getElementById('loading-overlay');
     const sceneEl = document.querySelector('a-scene');
-    const targetEl = document.getElementById('ar-target');
-    const modelEl = document.getElementById('sculpture-model');
+    const loadingScreen = document.getElementById('loading-screen');
+    const welcomeMessage = document.getElementById('welcome-message');
+    const enterButton = document.getElementById('enter-exhibition-button');
+    const helpButton = document.getElementById('help-button');
+    const helpModal = document.getElementById('help-modal');
+    const closeHelpButton = document.getElementById('close-help-button');
 
-    let arReady = false;
-    let modelReady = false;
-
-    function maybeHideOverlay() {
-      if (arReady && modelReady) {
-        loading.style.display = 'none';
-      }
-    }
-
-    startButton.addEventListener('click', () => {
-      startButton.disabled = true;
-      startButton.style.display = 'none';
-      loading.style.display = 'flex';
-
-      const arSystem = sceneEl.systems['mindar-image-system'];
-      if (!arSystem) {
-        loading.innerText = 'Error: MindAR system failed to initialize.';
+    const hideElement = (element) => {
+      if (!element || element.classList.contains('hidden')) {
         return;
       }
-      arSystem.start();
-    });
+      element.classList.add('hidden');
+      element.addEventListener('transitionend', function handler() {
+        element.style.display = 'none';
+        element.removeEventListener('transitionend', handler);
+      }, { once: true });
+    };
 
-    modelEl.addEventListener('model-loaded', () => {
-      modelReady = true;
-      maybeHideOverlay();
-    });
+    const showElement = (element) => {
+      if (!element) return;
+      element.style.display = 'flex';
+      element.offsetWidth;
+      element.classList.remove('hidden');
+      element.classList.add('visible');
+    };
 
-    modelEl.addEventListener('model-error', (event) => {
-      loading.innerText = 'Error: Failed to load 3D model.';
-      console.error('Model load error', event);
-    });
+    const dismissWelcome = () => {
+      hideElement(welcomeMessage);
+    };
 
-    sceneEl.addEventListener('arReady', () => {
-      arReady = true;
-      maybeHideOverlay();
-      console.log('MindAR is ready');
-    });
+    if (enterButton) {
+      enterButton.addEventListener('click', dismissWelcome);
+    }
 
-    sceneEl.addEventListener('arError', (event) => {
-      loading.innerText = 'Error: Check camera permissions and HTTPS.';
-      console.error('MindAR Error', event);
-    });
+    if (welcomeMessage) {
+      setTimeout(dismissWelcome, 3500);
+    }
 
-    targetEl.addEventListener('targetFound', () => {
-      console.log('Target found');
-    });
+    const loadingScreenHideTimeout = setTimeout(() => {
+      document.documentElement.classList.add('ar-active');
+      document.body.classList.add('ar-active');
+      hideElement(loadingScreen);
+    }, 4000);
 
-    targetEl.addEventListener('targetLost', () => {
-      console.log('Target lost');
-    });
+    if (sceneEl) {
+      sceneEl.addEventListener('loaded', () => {
+        if (loadingScreenHideTimeout) {
+          clearTimeout(loadingScreenHideTimeout);
+        }
+        document.documentElement.classList.add('ar-active');
+        document.body.classList.add('ar-active');
+        hideElement(loadingScreen);
+
+        if (sceneEl.renderer) {
+          sceneEl.renderer.setPixelRatio(window.devicePixelRatio || 1);
+          sceneEl.renderer.sortObjects = false;
+        }
+      }, { once: true });
+    }
+
+    if (helpButton && helpModal && closeHelpButton) {
+      helpButton.addEventListener('click', () => {
+        showElement(helpModal);
+      });
+
+      closeHelpButton.addEventListener('click', () => {
+        helpModal.classList.remove('visible');
+        helpModal.classList.add('hidden');
+        helpModal.addEventListener('transitionend', function handler(event) {
+          if (event.propertyName === 'opacity' && !helpModal.classList.contains('visible')) {
+            helpModal.style.display = 'none';
+            helpModal.classList.remove('hidden');
+          }
+        }, { once: true });
+      });
+    }
+
+    if (sceneEl) {
+      sceneEl.addEventListener('targetFound', e => {
+        if (e.detail) {
+          console.log('✅ Target found:', e.detail.targetIndex, e.detail.name);
+        } else {
+          console.log('✅ Target found, but e.detail was null or undefined. Event object:', e);
+        }
+      });
+
+      sceneEl.addEventListener('targetLost', e => {
+        if (e.detail) {
+          console.log('❌ Target lost:', e.detail.targetIndex, e.detail.name);
+        } else {
+          console.log('❌ Target lost, but e.detail was null or undefined. Event object:', e);
+        }
+      });
+    }
   </script>
 </body>
 </html>
