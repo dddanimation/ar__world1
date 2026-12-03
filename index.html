@@ -68,11 +68,11 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: env(safe-area-inset-top, 20px) 20px calc(env(safe-area-inset-bottom, 20px) + 16px) 20px;
+      padding: 0 24px calc(env(safe-area-inset-bottom, 20px) + 20px) 24px;
       z-index: 1000;
       opacity: 1;
       transition: opacity 0.6s ease-out;
-      overflow-y: auto;
+      overflow: hidden;
     }
 
     .editorial-overlay.hidden {
@@ -85,24 +85,30 @@
       z-index: 999;
     }
 
+    /* Oversized Top-Cropped Q. Graphic */
     .graphic-header {
       width: 100%;
-      padding-top: 4px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      margin-top: -12px;
+      pointer-events: none;
     }
 
     .swiss-glyph {
-      width: 100%;
-      max-width: 240px;
+      width: min(92vw, 410px);
       height: auto;
       display: block;
     }
 
     .welcome-body {
-      margin: 18px 0;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
     }
 
     .eyebrow {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
       letter-spacing: -0.01em;
       color: var(--ink-black);
@@ -110,57 +116,33 @@
     }
 
     .hero-title {
-      font-size: clamp(34px, 9.5vw, 48px);
+      font-size: clamp(38px, 10.5vw, 52px);
       font-weight: 700;
       line-height: 0.96;
       letter-spacing: -0.035em;
-      margin: 0 0 12px 0;
+      margin: 0 0 16px 0;
       color: var(--ink-black);
     }
 
     .instructions {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 500;
       line-height: 1.4;
       letter-spacing: -0.01em;
-      margin: 0 0 14px 0;
-      max-width: 440px;
+      margin: 0 0 10px 0;
       color: var(--ink-black);
     }
 
-    #target-image-previews {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .target-preview-item {
-      width: 150px;
-    }
-
-    .preview-image {
-      width: 100%;
-      height: auto;
-      max-height: 150px;
-      object-fit: contain;
-      display: block;
-      border: 1px solid var(--border-hairline);
-      background-color: var(--bg-light);
-    }
-
     .note {
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.4;
       color: var(--ink-muted);
-      margin: 0 0 16px 0;
-      max-width: 440px;
+      margin: 0 0 22px 0;
     }
 
     .editorial-btn {
       width: 100%;
-      max-width: 440px;
-      padding: 14px 18px;
+      padding: 16px 20px;
       background-color: var(--ink-black);
       color: var(--bg-light);
       border: 2px solid var(--ink-black);
@@ -182,11 +164,10 @@
 
     .loader-track {
       width: 100%;
-      max-width: 440px;
       height: 4px;
       background-color: #E5E5E5;
       overflow: hidden;
-      margin-top: 12px;
+      margin-top: 16px;
     }
 
     .loader-bar {
@@ -362,205 +343,12 @@
   <!-- Welcome Screen -->
   <div id="welcome-message" class="editorial-overlay">
     <div class="graphic-header">
-      <svg class="swiss-glyph" viewBox="0 0 320 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M128 16C70.562 16 24 62.562 24 120C24 177.438 70.562 224 128 224C153.5 224 176.8 214.8 194.9 199.5L224 226L248 202L218.2 174.4C226.4 158.1 232 139.7 232 120C232 62.562 185.438 16 128 16ZM128 50C166.66 50 198 81.34 198 120C198 131.6 195.2 142.5 190.2 152.2L162 126L138 150L167.4 177.1C155.8 185.3 142.4 190 128 190C89.34 190 58 158.66 58 120C58 81.34 89.34 50 128 50Z" fill="#000000"/>
-        <rect x="256" y="148" width="42" height="42" fill="#000000"/>
+      <svg class="swiss-glyph" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M196 -42C116.471 -42 52 22.471 52 102C52 135.4 63.4 166.1 82.5 190.5L36 237L68 269L114.8 222.2C138.2 237.3 166.1 246 196 246C275.529 246 340 181.529 340 102C340 22.471 275.529 -42 196 -42ZM196 4C250.124 4 294 47.876 294 102C294 156.124 250.124 200 196 200C178.9 200 162.8 195.6 148.8 187.9L184 153L152 121L116.5 156.5C104.8 141.4 98 122.5 98 102C98 47.876 141.876 4 196 4Z" fill="#000000"/>
+        <rect x="92" y="280" width="66" height="66" fill="#000000"/>
       </svg>
     </div>
 
     <div class="welcome-body">
       <p class="eyebrow">Exhibition AR</p>
-      <h1 class="hero-title">Qrcky's AR<br>Exhibition</h1>
-      <p class="instructions">
-        Allow camera access if prompted, then point your device firmly at an artwork marker:
-      </p>
-      <div id="target-image-previews">
-        <div class="target-preview-item">
-          <img src="./1.jpg" alt="Preview of Ebony artwork marker" class="preview-image">
-        </div>
-      </div>
-      <p class="note">
-        The 3D model will appear on your screen. Tap <strong>i</strong> at the top right for guidance.
-      </p>
-      <button id="enter-exhibition-button" class="editorial-btn" type="button">
-        <span>Enter Exhibition</span>
-        <span>&rarr;</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Loading Screen -->
-  <div id="loading-screen" class="editorial-overlay">
-    <div class="graphic-header">
-      <svg class="swiss-glyph" viewBox="0 0 320 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M128 16C70.562 16 24 62.562 24 120C24 177.438 70.562 224 128 224C153.5 224 176.8 214.8 194.9 199.5L224 226L248 202L218.2 174.4C226.4 158.1 232 139.7 232 120C232 62.562 185.438 16 128 16ZM128 50C166.66 50 198 81.34 198 120C198 131.6 195.2 142.5 190.2 152.2L162 126L138 150L167.4 177.1C155.8 185.3 142.4 190 128 190C89.34 190 58 158.66 58 120C58 81.34 89.34 50 128 50Z" fill="#000000"/>
-        <rect x="256" y="148" width="42" height="42" fill="#000000"/>
-      </svg>
-    </div>
-
-    <div>
-      <p class="eyebrow">Initializing</p>
-      <h2 class="hero-title">Loading AR<br>Experience</h2>
-      <p class="instructions">Please be mindful of your surroundings.</p>
-      <div class="loader-track">
-        <div class="loader-bar"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Top HUD Bar -->
-  <div class="hud-top-bar">
-    <a class="hud-insta-link" href="https://www.instagram.com/qrcky/" target="_blank" rel="noopener">
-      <img src="./insta.png" alt="Instagram" />
-    </a>
-
-    <div class="hud-group-right">
-      <button id="help-button" type="button" aria-label="Help">i</button>
-      <button id="inquiry-button" type="button" onclick="window.open('https://www.qrcky.net/hero', '_blank', 'noopener')">
-        Inquiry
-      </button>
-    </div>
-  </div>
-
-  <!-- Help Modal -->
-  <div id="help-modal">
-    <div id="help-modal-content">
-      <h2>How to Use This AR Experience</h2>
-      <p>Follow these steps to explore the exhibition:</p>
-      <ul>
-        <li>Point your device's camera at one of the designated artwork markers.</li>
-        <li>Once detected, the artwork will appear as a 3D model.</li>
-        <li>Move your device around the marker to view the model from different angles.</li>
-        <li>Walk closer or further away to zoom in or out.</li>
-        <li>Ensure good lighting and avoid glare or reflections on the markers.</li>
-        <li>If the model disappears, re-point your camera at the marker.</li>
-        <li>Tap <strong>Inquiry</strong> for more details or to ask about the artwork.</li>
-      </ul>
-      <button id="close-help-button" type="button">Got It!</button>
-    </div>
-  </div>
-
-  <!-- A-Frame + MindAR Scene -->
-  <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; filterMinCF: 0.0005; filterBeta: 0.01; missTolerance: 20; warmupTolerance: 15"
-    color-space="sRGB"
-    renderer="alpha: true; precision: high; antialias: false; colorManagement: true"
-    vr-mode-ui="enabled: false"
-    device-orientation-permission-ui="enabled: false"
-  >
-    <a-assets>
-      <a-asset-item id="liaModel" src="./living-in-america.glb"></a-asset-item>
-      <a-asset-item id="regretModel" src="./miss_regret.glb"></a-asset-item>
-      <a-asset-item id="ebonyModel" src="./ebony.glb"></a-asset-item>
-      <a-asset-item id="mapisModel" src="./mapis.glb"></a-asset-item>
-      <a-asset-item id="sdwtbsModel" src="./sdwtbs.glb"></a-asset-item>
-    </a-assets>
-
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
-    <a-entity mindar-image-target="targetIndex: 0"><a-gltf-model src="#liaModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
-    <a-entity mindar-image-target="targetIndex: 1"><a-gltf-model src="#regretModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
-    <a-entity mindar-image-target="targetIndex: 2"><a-gltf-model src="#ebonyModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
-    <a-entity mindar-image-target="targetIndex: 3"><a-gltf-model src="#mapisModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
-    <a-entity mindar-image-target="targetIndex: 4"><a-gltf-model src="#sdwtbsModel" material="shader: flat;" position="0 0 0" scale="0.35 0.35 0.35"></a-gltf-model></a-entity>
-  </a-scene>
-
-  <script>
-    const sceneEl = document.querySelector('a-scene');
-    const loadingScreen = document.getElementById('loading-screen');
-    const welcomeMessage = document.getElementById('welcome-message');
-    const enterButton = document.getElementById('enter-exhibition-button');
-    const helpButton = document.getElementById('help-button');
-    const helpModal = document.getElementById('help-modal');
-    const closeHelpButton = document.getElementById('close-help-button');
-
-    const hideElement = (element) => {
-      if (!element || element.classList.contains('hidden')) {
-        return;
-      }
-      element.classList.add('hidden');
-      element.addEventListener('transitionend', function handler() {
-        element.style.display = 'none';
-        element.removeEventListener('transitionend', handler);
-      }, { once: true });
-    };
-
-    const showElement = (element) => {
-      if (!element) return;
-      element.style.display = 'flex';
-      element.offsetWidth;
-      element.classList.remove('hidden');
-      element.classList.add('visible');
-    };
-
-    const dismissWelcome = () => {
-      hideElement(welcomeMessage);
-    };
-
-    if (enterButton) {
-      enterButton.addEventListener('click', dismissWelcome);
-    }
-
-    if (welcomeMessage) {
-      setTimeout(dismissWelcome, 3500);
-    }
-
-    const loadingScreenHideTimeout = setTimeout(() => {
-      document.documentElement.classList.add('ar-active');
-      document.body.classList.add('ar-active');
-      hideElement(loadingScreen);
-    }, 4000);
-
-    if (sceneEl) {
-      sceneEl.addEventListener('loaded', () => {
-        if (loadingScreenHideTimeout) {
-          clearTimeout(loadingScreenHideTimeout);
-        }
-        document.documentElement.classList.add('ar-active');
-        document.body.classList.add('ar-active');
-        hideElement(loadingScreen);
-
-        if (sceneEl.renderer) {
-          sceneEl.renderer.setPixelRatio(window.devicePixelRatio || 1);
-          sceneEl.renderer.sortObjects = false;
-        }
-      }, { once: true });
-    }
-
-    if (helpButton && helpModal && closeHelpButton) {
-      helpButton.addEventListener('click', () => {
-        showElement(helpModal);
-      });
-
-      closeHelpButton.addEventListener('click', () => {
-        helpModal.classList.remove('visible');
-        helpModal.classList.add('hidden');
-        helpModal.addEventListener('transitionend', function handler(event) {
-          if (event.propertyName === 'opacity' && !helpModal.classList.contains('visible')) {
-            helpModal.style.display = 'none';
-            helpModal.classList.remove('hidden');
-          }
-        }, { once: true });
-      });
-    }
-
-    if (sceneEl) {
-      sceneEl.addEventListener('targetFound', e => {
-        if (e.detail) {
-          console.log('✅ Target found:', e.detail.targetIndex, e.detail.name);
-        } else {
-          console.log('✅ Target found, but e.detail was null or undefined. Event object:', e);
-        }
-      });
-
-      sceneEl.addEventListener('targetLost', e => {
-        if (e.detail) {
-          console.log('❌ Target lost:', e.detail.targetIndex, e.detail.name);
-        } else {
-          console.log('❌ Target lost, but e.detail was null or undefined. Event object:', e);
-        }
-      });
-    }
-  </script>
-</body>
-</html>
+      <h1 class="hero-title">Qrcky'
