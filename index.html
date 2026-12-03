@@ -346,6 +346,14 @@
     let arReady = false;
     let modelReady = false;
 
+    function showError(title, message) {
+      startButton.disabled = false;
+      loadingOverlay.style.display = 'flex';
+      startScreen.style.display = 'none';
+      loadingTitle.innerHTML = title;
+      loadingStatus.textContent = message;
+    }
+
     function showAR() {
       document.documentElement.classList.add('ar-active');
       document.body.classList.add('ar-active');
@@ -356,11 +364,15 @@
     function beginAR() {
       const arSystem = sceneEl.systems['mindar-image-system'];
       if (!arSystem) {
-        loadingTitle.innerHTML = 'System<br>Error';
-        loadingStatus.textContent = 'MindAR failed to initialize.';
+        showError('System<br>Error', 'MindAR failed to initialize.');
         return;
       }
-      arSystem.start();
+      try {
+        arSystem.start();
+      } catch (err) {
+        console.error(err);
+        showError('Start<br>Error', 'Could not start AR. Check camera permissions and HTTPS.');
+      }
     }
 
     startButton.addEventListener('click', () => {
@@ -383,8 +395,45 @@
       }
     });
 
-    modelEl.addEventListener('model-loaded', () => {
+    sceneEl.addEventListener('arError', (event) => {
+      console.error('MindAR Error', event);
+      showError('Camera<br>Error', 'Check camera permissions, HTTPS, and the targets.mind URL.');
+    });
+
+    function onModelLoaded() {
       modelReady = true;
       const mesh = modelEl.getObject3D('mesh');
       if (mesh) {
-        const size = new
+        const size = new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
+        console.log('Model size after scale:', size.x, size.y, size.z);
+      }
+      if (arReady && !hudCard.classList.contains('is-locked')) {
+        trackingStatus.textContent = 'Scanning — Point camera at target';
+      }
+    }
+
+    modelEl.addEventListener('model-loaded', onModelLoaded);
+
+    modelEl.addEventListener('model-error', (event) => {
+      console.error('Model load error', event);
+      trackingStatus.textContent = 'Model failed to load';
+    });
+
+    if (modelEl.getObject3D('mesh')) onModelLoaded();
+
+    targetEl.addEventListener('targetFound', () => {
+      hudCard.classList.add('is-locked');
+      trackingStatus.textContent = modelReady
+        ? 'Target locked — Model active'
+        : 'Target locked — Loading 3D sculpture...';
+    });
+
+    targetEl.addEventListener('targetLost', () => {
+      hudCard.classList.remove('is-locked');
+      trackingStatus.textContent = modelReady
+        ? 'Scanning — Point camera at target'
+        : 'Scanning — Loading 3D sculpture...';
+    });
+  </script>
+</body>
+</html>
